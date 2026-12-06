@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "bundle": "DSH Control GitHub source distribution",
-  "date": "2026-10-29",
+  "date": "2026-12-06",
   "packages": [
     {
       "name": "dsh-control",
-      "version": "1.12.0",
-      "archive": "packages/dsh-control-1.12.0.tgz",
+      "version": "1.12.1",
+      "archive": "packages/dsh-control-1.12.1.tgz",
       "source": "src/dsh-control"
     },
     {
@@ -64,8 +64,8 @@
     },
     {
       "path": "HANDOFF.md",
-      "bytes": 5802,
-      "sha256": "927c949560c23d8dbb597af4c9c73866ac7d9de4fd30515ef0038d627b2f6145"
+      "bytes": 6702,
+      "sha256": "c06bdaf083fc5a591ab93042567236493095af9b12cc2fd9a4a1479dd65d8b4a"
     },
     {
       "path": "Install.ps1",
@@ -88,14 +88,19 @@
       "sha256": "1cb8a38ad036a3d8d1f1293bcf11194810e04c31981731d6befc5b47b0b6bbfb"
     },
     {
+      "path": "packages/dsh-control-1.12.1.tgz",
+      "bytes": 167810,
+      "sha256": "3a3c32bfd3484cc8d3620ed6570102016a4dc68448816996fb41ef3a6dfc3925"
+    },
+    {
       "path": "PUBLISHING.md",
-      "bytes": 971,
-      "sha256": "8ba5ad7ced792cdd7d0d9928f1da1ae1e7a5614b5bdb54af572fb7e6e86d6525"
+      "bytes": 1208,
+      "sha256": "80cbe6dac0695e4bbf41ec966cd6cda7abaa55c9e59f693ca19297f4671e85ee"
     },
     {
       "path": "README.md",
-      "bytes": 6073,
-      "sha256": "c7003633731cc2b9699c217564b248e4cee0ec51b81880f8d848a19a19b93eed"
+      "bytes": 6187,
+      "sha256": "11427d41193db80b9f3f3e1d4a91ada9cdecc45a142bb6af46a3c497bbde85dd"
     },
     {
       "path": "reports/browser-freshness-report.json",
@@ -364,8 +369,8 @@
     },
     {
       "path": "src/dsh-control/index.js",
-      "bytes": 58650,
-      "sha256": "e74577175e56a4ef884201c6fb134ebe338569a05288bc30566b3c16942a13db"
+      "bytes": 58998,
+      "sha256": "d540dd3c3ce6381d2278f7ae06ec9b473cd983f9eac78fbde87016c69e0bd9d6"
     },
     {
       "path": "src/dsh-control/lib/advanced.js",
@@ -384,8 +389,8 @@
     },
     {
       "path": "src/dsh-control/lib/browser.js",
-      "bytes": 50533,
-      "sha256": "d77bec861472d61e483c2e317113bda19155cb2aa035da1538e6a46f673b27a2"
+      "bytes": 50911,
+      "sha256": "231bd0e07204f984d76ca3b66e028db71610ef6e1221580c6ec47018ba9e8891"
     },
     {
       "path": "src/dsh-control/lib/common.js",
@@ -405,7 +410,12 @@
     {
       "path": "src/dsh-control/lib/gui.js",
       "bytes": 7578,
-      "sha256": "1cd259b5ad48e2a424546bf68505592d2acb88591abb532327fa0eeb0b020bc2"
+      "sha256": "1c16b61a3b86cda50bd78365b149e366b42a7523b259857737d33473c27dfb77"
+    },
+    {
+      "path": "src/dsh-control/lib/lossless.js",
+      "bytes": 3316,
+      "sha256": "cb07fe1f2e0db6f28f5f5a50ade4bfe14b36a67d9373c5ae03fcde5ae9c0af01"
     },
     {
       "path": "src/dsh-control/lib/managed-browser.js",
@@ -460,12 +470,12 @@
     {
       "path": "src/dsh-control/package.json",
       "bytes": 1772,
-      "sha256": "d82482fbd75fc56426a2a5b1144b4534f9c826338afa4a33fad65b83196a106d"
+      "sha256": "388409da3170f6a7bb6c41ea0fb860ac9e28ceca192b92138e3e9bca4fa7f773"
     },
     {
       "path": "src/dsh-control/README.zh-CN.md",
-      "bytes": 24800,
-      "sha256": "84fcd06d10a2d2e5edc2bc744c733838cf6649bd1c0691a65715f964187fb21e"
+      "bytes": 25639,
+      "sha256": "0682cb2e513d81f23e6940c78cf11f53a5ce621b1cb8cd58d2dc4745baaf3ef6"
     },
     {
       "path": "src/dsh-control/test/advanced-live.mjs",
@@ -551,6 +561,11 @@
       "path": "src/dsh-control/test/live.mjs",
       "bytes": 39895,
       "sha256": "16d3be989340cdd8936a3d6ede233aa3f3e38a9b563adf26047393eaa35aee78"
+    },
+    {
+      "path": "src/dsh-control/test/lossless.test.mjs",
+      "bytes": 4467,
+      "sha256": "4c531b862432c78e59964485d635fb3842eb6e5549af21961faa6eff8e750628"
     },
     {
       "path": "src/dsh-control/test/managed-browser.test.mjs",

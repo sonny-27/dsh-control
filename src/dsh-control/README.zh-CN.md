@@ -1,4 +1,10 @@
-# DSH Control 1.12.0
+# DSH Control 1.12.1
+
+## DSH 0.2.3 工具输出校验兼容（1.12.1）
+
+DSH 0.2.2-rc.2 起，工具返回值必须是可无损往返的 JSON：`undefined`、NaN/Infinity/-0、数组空洞、类实例和循环引用都会让整次调用失败并返回 `tool "control_browser" returned invalid output: value is not lossless JSON`。
+
+浏览器观察此前对 SVG/MathML 节点写出 `editable`/`editingHost` 为 `undefined`，并把 SVG `<a>` 的 `href`（`SVGAnimatedString`）原样返回。页面只要含带 `role` 的 SVG 图标，`open`/`observe`/`screenshot` 全部失败，而浏览器其实已经打开。1.12.1 把这两个字段规范为 JSON 标量，并在工具出口增加无损化兜底（`lib/lossless.js`），审计日志记录 `kind: lossless` 以便发现新的来源。控件身份、名称、链接与几何的核验规则不变。
 
 ## 父子会话独占交接（1.12.0）
 
@@ -87,7 +93,7 @@ GUI：电脑操控 → 父子会话标签交接 → 刷新交接对象 → 选�
 
 ## 安装与设置
 
-解压 ZIP，运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1`。安装器使用 DSH 自带 Node/pnpm，备份配置，保存版本源码，启用本插件并停用旧 dsh-click / tool-browseruse 入口，保留旧文件和首次安装前回滚点。也可安装 `dsh-control-1.12.0.tgz` 并启用 bundle。已有其它操控插件时可使用 -KeepOldPlugins 仅升级本插件。刷新 DSH 页面后，点击输入区“电脑操控”打开 GUI；可选择审批和视觉模型、清除同类授权、停止/恢复和测试悬浮提示。
+解压 ZIP，运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1`。安装器使用 DSH 自带 Node/pnpm，备份配置，保存版本源码，启用本插件并停用旧 dsh-click / tool-browseruse 入口，保留旧文件和首次安装前回滚点。也可安装 `dsh-control-1.12.1.tgz` 并启用 bundle。已有其它操控插件时可使用 -KeepOldPlugins 仅升级本插件。刷新 DSH 页面后，点击输入区“电脑操控”打开 GUI；可选择审批和视觉模型、清除同类授权、停止/恢复和测试悬浮提示。
 
 浏览器默认“本会话此站点浏览授权”：首次审批理由会明确站点与浏览范围，合法子域的链接导航、搜索、滚动、切换标签可复用；不同会话、站点、协议或端口仍独立。发布、购买、上传和无法确认性质的写操作仍单独审批，原生 Auto Review 仍逐次执行。GUI 可改为“每次操作审批”。停止、清除授权、权限/设置变化及插件重启清除站点授权。
 

@@ -23,14 +23,18 @@ function domWatch(){
 // Use the same fingerprint when observing and revalidating the exact DOM node.
 function elementInfo(el) {
   const w=window.__dshControlDOMWatchV1;if(!w.ids.has(el))w.ids.set(el,'dom-'+(++w.sequence));
-  const tag=el.tagName.toLowerCase(),editable=el.isContentEditable;
+  // SVG and MathML nodes expose no isContentEditable and return an
+  // SVGAnimatedString from href. DSH rejects a whole tool value that contains
+  // undefined or a non-plain object, so every field stays a JSON scalar.
+  const tag=el.tagName.toLowerCase(),editable=el.isContentEditable===true;
+  const href=typeof el.href==='string'?el.href:typeof el.href?.baseVal==='string'?el.href.baseVal:el.getAttribute('href')??el.getAttribute('xlink:href')??null;
   const label=(el.getAttribute('aria-labelledby')||'').split(/\s+/).filter(Boolean).map(id=>document.getElementById(id)?.textContent||'').join(' ').trim();
   const labels=el.labels?[...el.labels].map(label=>label.innerText||label.textContent||'').join(' ').trim():'';
   const name=(el.getAttribute('aria-label')||label||labels||el.getAttribute('alt')||(!(editable||tag==='input'||tag==='textarea')?el.innerText:'')||el.getAttribute('placeholder')||el.getAttribute('data-placeholder')||el.getAttribute('name')||'').slice(0,300);
   const value=el.type==='password'?undefined:editable?el.textContent:['input','textarea','select'].includes(tag)?el.value:undefined;
   const controlState=[el.checked??null,el.getAttribute('aria-checked'),el.getAttribute('aria-pressed'),el.getAttribute('aria-expanded')];
   const privateState=value!==undefined||controlState.some(v=>v!==null)?JSON.stringify([value??null,...controlState]):undefined;
-  return {identity:w.ids.get(el),tag,role:el.getAttribute('role'),name,href:el.href??null,search:el.type==='search'||!!el.closest('[role=search]')||/搜索|search/i.test(name),type:el.getAttribute('type'),editable,editingHost:editable&&(!el.parentElement?.isContentEditable||el.hasAttribute('tabindex')),readonly:!!el.readOnly||el.getAttribute('aria-readonly')==='true',disabled:!!el.disabled||el.getAttribute('aria-disabled')==='true',focused:document.activeElement===el,password:el.type==='password',...(privateState===undefined?{}:{_value:privateState.length>32768?null:privateState})};
+  return {identity:w.ids.get(el),tag,role:el.getAttribute('role'),name,href,search:el.type==='search'||!!el.closest('[role=search]')||/搜索|search/i.test(name),type:el.getAttribute('type'),editable,editingHost:editable&&(!el.parentElement?.isContentEditable||el.hasAttribute('tabindex')),readonly:!!el.readOnly||el.getAttribute('aria-readonly')==='true',disabled:!!el.disabled||el.getAttribute('aria-disabled')==='true',focused:document.activeElement===el,password:el.type==='password',...(privateState===undefined?{}:{_value:privateState.length>32768?null:privateState})};
 }
 const isTextTarget=e=>e&&(e.editable&&e.editingHost!==false||e.tag==='textarea'||e.tag==='input'&&['','text','search','email','password','tel','url','number'].includes((e.type??'').toLowerCase()));
 const semanticTarget=args=>!!args.elementId&&![args.x,args.y,args.endX,args.endY,args.path,args.strokes].some(v=>v!==undefined);
