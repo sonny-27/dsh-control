@@ -88,7 +88,7 @@ export function validUrl(value) {
 // rather than a broken endpoint. A refused port means the browser is gone.
 export function connectFailure(error){
   const message=String(error?.message??error??'');
-  if(/timeout/i.test(message))return new ControlError('BROWSER_CONSENT_REQUIRED','连接超时：Chrome 可能正在等待“要允许远程调试吗？”授权，请在浏览器中点允许后重新连接；若浏览器已关闭，请重新打开并开启远程调试');
+  if(/timeout/i.test(message))return new ControlError('BROWSER_CONSENT_REQUIRED','连接超时：Chrome 可能正在等待“要允许远程调试吗？”授权，请在浏览器中点允许后重新连接；若根本没有弹出授权框，说明远程调试被拒绝或已关闭，请在 chrome://inspect/#remote-debugging 关闭再打开“远程调试”（或重启 Chrome）后重试；若浏览器已关闭，请重新打开并开启远程调试');
   return error;
 }
 export class Browser {
@@ -200,7 +200,7 @@ export class Browser {
     let url;try{url=new URL(endpoint);}catch{throw new ControlError('INVALID_ENDPOINT','需要本机 Chrome/Edge 调试地址');}
     if(!['http:','ws:'].includes(url.protocol)||!['127.0.0.1','localhost','[::1]'].includes(url.hostname)||url.username||url.password)throw new ControlError('INVALID_ENDPOINT','仅连接本机无凭据的调试地址');
     const key='user-'+createHash('sha256').update(endpoint).digest('hex').slice(0,20);let host=this.hosts.get(key);
-    if(!host){let browser;try{browser=await chromium.connectOverCDP(endpoint,{timeout:15000,noDefaults:true});}catch(error){throw connectFailure(error);}const context=browser.contexts()[0];if(!context){await browser.close();throw new ControlError('BROWSER_CONNECT_REQUIRED','浏览器没有可连接的用户上下文');}try{host=await this.setupHost(context,key,false,browser);}catch(error){await browser.close();throw error;}}
+    if(!host){let browser;try{browser=await chromium.connectOverCDP(endpoint,{timeout:this.config.connectTimeoutMs??60000,noDefaults:true});}catch(error){throw connectFailure(error);}const context=browser.contexts()[0];if(!context){await browser.close();throw new ControlError('BROWSER_CONNECT_REQUIRED','浏览器没有可连接的用户上下文');}try{host=await this.setupHost(context,key,false,browser);}catch(error){await browser.close();throw error;}}
     const record=this.createRecord(owner,host);return {group:this.groupStatus(owner),available:await this.userTabs(owner)};
   }
   async userTabs(owner){const record=this.record(owner);if(record.host.managed)throw new ControlError('NOT_USER_BROWSER','当前使用插件专用浏览器');const result=[];for(const page of record.context.pages()){if(page.isClosed()||this.pageOwners.has(page))continue;const token=randomUUID();this.userCandidates.set(token,{owner,host:record.host,page,expiresAt:Date.now()+120000});result.push({id:token,title:await page.title(),url:page.url()});}while(this.userCandidates.size>256)this.userCandidates.delete(this.userCandidates.keys().next().value);return result;}

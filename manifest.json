@@ -104,8 +104,8 @@
     },
     {
       "path": "packages/dsh-control-1.12.4.tgz",
-      "bytes": 173278,
-      "sha256": "dcc05ee33824b0d3aa8b47eeca0a5f0fd1f4c762079118bd971d26fff7f94d08"
+      "bytes": 173629,
+      "sha256": "35a187183ffb5b82cfc96b96bc735edc8267d0062e3d898ded31c5b7e37218ff"
     },
     {
       "path": "PUBLISHING.md",
@@ -374,8 +374,8 @@
     },
     {
       "path": "src/dsh-control/client.js",
-      "bytes": 19821,
-      "sha256": "523ed1722552aecc8e84915eb9cff5127a3672622b3531824c90f3d4536fd182"
+      "bytes": 20007,
+      "sha256": "245eb1ef7490fb7cc886de571545b8bc192bec675ef7f361b9cff82a7915f90f"
     },
     {
       "path": "src/dsh-control/cordis.patch.yml",
@@ -404,8 +404,8 @@
     },
     {
       "path": "src/dsh-control/lib/browser.js",
-      "bytes": 52575,
-      "sha256": "db889da03ea526e7a1fdc3eba7415d4d5c88615d65bf8aa7356716767577699e"
+      "bytes": 52789,
+      "sha256": "1aa78ca79345a6e721ce3fc997ac73fc27da87fef8e45a1bccbe8763d339125a"
     },
     {
       "path": "src/dsh-control/lib/common.js",
@@ -460,7 +460,7 @@
     {
       "path": "src/dsh-control/lib/tab-groups.js",
       "bytes": 3322,
-      "sha256": "b2fc9aa4d62ddf4c6b309a35289809571dc06475554ab4d1543613cb790bf054"
+      "sha256": "306a64db0c71937d0713330c56484918414f72c1c99b669b1ff22016a2a3c7c9"
     },
     {
       "path": "src/dsh-control/lib/vision.js",
@@ -494,8 +494,8 @@
     },
     {
       "path": "src/dsh-control/README.zh-CN.md",
-      "bytes": 27918,
-      "sha256": "88d888babda6fe2685d32da391578e2fb70204d397e4807d78a3b15ddfca573b"
+      "bytes": 28253,
+      "sha256": "70d76c2004005e5a05ad3fddfdbf74e2fd12ab6308a5ea88f9b94aa372275d22"
     },
     {
       "path": "src/dsh-control/test/advanced-live.mjs",

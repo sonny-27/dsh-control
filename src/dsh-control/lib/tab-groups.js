@@ -11,7 +11,7 @@ export class NativeGroups{
   }
   async target(page){let id=this.targets.get(page);if(!id){const cdp=await this.context.newCDPSession(page);try{id=(await cdp.send('Target.getTargetInfo')).targetInfo.targetId;this.targets.set(page,id);}finally{await cdp.detach();}}return id;}
   async readyWorker(){
-    const until=Date.now()+15000;
+    const until=Date.now()+25000;
     do{
       const worker=this.context.serviceWorkers().find(w=>w.url().startsWith(`chrome-extension://${this.id}/`));
       if(worker){if(!this.seenWorkers.has(worker)){this.seenWorkers.add(worker);worker.on('close',()=>{if(this.worker===worker)this.worker=null;});}try{if(await worker.evaluate(()=>typeof globalThis.dshGroups==='function')){this.worker=worker;return worker;}}catch{}}
