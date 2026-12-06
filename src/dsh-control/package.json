@@ -1,6 +1,6 @@
 {
   "name": "dsh-control",
-  "version": "1.12.1",
+  "version": "1.12.2",
   "description": "Unified Windows desktop and Chromium control with UI Automation, visible input ownership and DSH session permissions",
   "type": "module",
   "main": "index.js",

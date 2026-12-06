@@ -406,7 +406,7 @@ export class Browser {
           await this.show(owner, page, end);
         } else throw new ControlError('UNKNOWN_ACTION', '未知浏览器动作');
       }
-      await this.pendingPages(this.record(owner));checkAbort(signal);const geometry=this.locations.get(args);return {performed:true,mode,tabId:this.record(owner).active??observation.tabId,...(geometry?{targetGeometry:geometry}:{})};
+      await this.pendingPages(this.record(owner));checkAbort(signal);const geometry=this.locations.get(args);return {performed:true,mode,tabId:observation?.tabId??this.record(owner).active,...(geometry?{targetGeometry:geometry}:{})};
     } catch (error) {
       if (signal.aborted || error.name === 'TimeoutError') {
         await this.pause(owner).catch(() => {});

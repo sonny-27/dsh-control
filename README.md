@@ -7,13 +7,13 @@
 - **审批与模型**：每会话权限、DSH 原生 Auto Review、GUI 审批模型设置及非视觉模型的独立视觉辅助插槽。
 - **执行效率**：同页多步 sequence、控件实时重新定位、浏览器独立运行并在 DSH 重启后重连。
 
-详细工具参数见 [插件使用说明](src/dsh-control/README.zh-CN.md)，子代理侧栏修复说明见 [supervisor README](src/dsh-agent-supervisor/README.md)。1.12.0 保持 2026-10-29 验收版本；1.12.1 只修复 DSH 0.2.3 的工具输出校验兼容，GitHub 整理日期为 2026-11-07。
+详细工具参数见 [插件使用说明](src/dsh-control/README.zh-CN.md)，子代理侧栏修复说明见 [supervisor README](src/dsh-agent-supervisor/README.md)。1.12.0 保持 2026-10-29 验收版本；1.12.1 修复 DSH 0.2.3 的工具输出校验兼容，1.12.2 修复后台标签动作返回错误 tabId，GitHub 整理日期为 2026-11-07。
 
 日期：2026-12-06。包含两个独立插件的当前修复版本：
 
 | 插件 | 版本 | 用途 |
 |---|---|---|
-| dsh-control | 1.12.1 | Windows/浏览器操控、视觉辅助、多步执行、浏览器保留、父子标签交接；修复 DSH 0.2.3 工具输出校验导致的浏览器观察失败 |
+| dsh-control | 1.12.2 | Windows/浏览器操控、视觉辅助、多步执行、浏览器保留、父子标签交接；修复 DSH 0.2.3 工具输出校验导致的浏览器观察失败，以及后台标签动作返回错误 tabId |
 | dsh-agent-supervisor | 0.1.3-dsh021rc3.3 | 子代理侧栏、状态同步修复、保留原有联动停止与暂停规则 |
 
 这不是 DSH 安装包。需要已有 Windows DSH Desktop，组合推荐使用 0.2.1-rc.3；声明兼容的其他版本不等于经过同样完整的验收。Chrome 已做实机验证。Node、pnpm 优先使用 DSH 自带版本。

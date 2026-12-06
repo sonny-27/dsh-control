@@ -1,4 +1,8 @@
-# DSH Control 1.12.1
+# DSH Control 1.12.2
+
+## 后台标签动作返回正确标签（1.12.2）
+
+对非当前活动标签执行 click/hover/type/scroll/key 时，输入仍落在被观察的标签上，但返回值里的 `tabId` 之前取的是会话活动标签，导致 `postObservation` 变成另一个标签的观察，模型可能误判操作无效或用错观察继续下一步。现在返回被操作标签的 `tabId`（与 `paths()` 一致），仅在观察未命名标签时才回退到活动标签。新增 `test/browser-act-tab.test.mjs` 覆盖两种情况。
 
 ## DSH 0.2.3 工具输出校验兼容（1.12.1）
 
@@ -93,7 +97,7 @@ GUI：电脑操控 → 父子会话标签交接 → 刷新交接对象 → 选�
 
 ## 安装与设置
 
-解压 ZIP，运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1`。安装器使用 DSH 自带 Node/pnpm，备份配置，保存版本源码，启用本插件并停用旧 dsh-click / tool-browseruse 入口，保留旧文件和首次安装前回滚点。也可安装 `dsh-control-1.12.1.tgz` 并启用 bundle。已有其它操控插件时可使用 -KeepOldPlugins 仅升级本插件。刷新 DSH 页面后，点击输入区“电脑操控”打开 GUI；可选择审批和视觉模型、清除同类授权、停止/恢复和测试悬浮提示。
+解压 ZIP，运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1`。安装器使用 DSH 自带 Node/pnpm，备份配置，保存版本源码，启用本插件并停用旧 dsh-click / tool-browseruse 入口，保留旧文件和首次安装前回滚点。也可安装 `dsh-control-1.12.2.tgz` 并启用 bundle。已有其它操控插件时可使用 -KeepOldPlugins 仅升级本插件。刷新 DSH 页面后，点击输入区“电脑操控”打开 GUI；可选择审批和视觉模型、清除同类授权、停止/恢复和测试悬浮提示。
 
 浏览器默认“本会话此站点浏览授权”：首次审批理由会明确站点与浏览范围，合法子域的链接导航、搜索、滚动、切换标签可复用；不同会话、站点、协议或端口仍独立。发布、购买、上传和无法确认性质的写操作仍单独审批，原生 Auto Review 仍逐次执行。GUI 可改为“每次操作审批”。停止、清除授权、权限/设置变化及插件重启清除站点授权。
 
