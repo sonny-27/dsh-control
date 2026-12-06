@@ -121,7 +121,8 @@ export class Browser {
     if(!label||!record||record.groupTitle===`DSH · ${label}`)return;
     record.groupTitle=`DSH · ${label}`;
     if(record.group?.id===undefined)return;
-    void record.host.groups.rename(record).then(()=>this.persistRecord(record)).catch(()=>{});
+    const page=[...record.tabs.values()].find(candidate=>!candidate.isClosed());
+    void record.host.groups.rename(record,page).then(()=>this.persistRecord(record)).catch(()=>{});
   }
   track(record,page,savedId){
     const existing=this.pageOwners.get(page);if(existing&&existing!==record.owner)throw new ControlError('TAB_NOT_OWNED','此标签属于另一个 DSH 会话');

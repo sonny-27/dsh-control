@@ -1,4 +1,8 @@
-# DSH Control 1.12.3
+# DSH Control 1.12.4
+
+## 标题晚到时的改名不依赖新版扩展（1.12.4）
+
+专用浏览器常驻运行，重启 DSH 后它里面可能仍是旧版扩展服务线程，没有 1.12.3 新增的 `rename` 操作，标题在组建立之后才生成时就会改名失败。现在 `rename` 优先用已有页面走 `assign()`（该操作本来就带 `groupId` 更新组名），旧扩展同样可用；只有没有存活页面时才退回 `rename` 操作。实机验证：在扩展服务线程早于 `rename` 出现的专用浏览器上，组名成功改名并恢复。
 
 ## 会话标签组显示会话标题，连接用户浏览器恢复（1.12.3）
 
@@ -103,7 +107,7 @@ GUI：电脑操控 → 父子会话标签交接 → 刷新交接对象 → 选�
 
 ## 安装与设置
 
-解压 ZIP，运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1`。安装器使用 DSH 自带 Node/pnpm，备份配置，保存版本源码，启用本插件并停用旧 dsh-click / tool-browseruse 入口，保留旧文件和首次安装前回滚点。也可安装 `dsh-control-1.12.3.tgz` 并启用 bundle。已有其它操控插件时可使用 -KeepOldPlugins 仅升级本插件。刷新 DSH 页面后，点击输入区“电脑操控”打开 GUI；可选择审批和视觉模型、清除同类授权、停止/恢复和测试悬浮提示。
+解压 ZIP，运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1`。安装器使用 DSH 自带 Node/pnpm，备份配置，保存版本源码，启用本插件并停用旧 dsh-click / tool-browseruse 入口，保留旧文件和首次安装前回滚点。也可安装 `dsh-control-1.12.4.tgz` 并启用 bundle。已有其它操控插件时可使用 -KeepOldPlugins 仅升级本插件。刷新 DSH 页面后，点击输入区“电脑操控”打开 GUI；可选择审批和视觉模型、清除同类授权、停止/恢复和测试悬浮提示。
 
 浏览器默认“本会话此站点浏览授权”：首次审批理由会明确站点与浏览范围，合法子域的链接导航、搜索、滚动、切换标签可复用；不同会话、站点、协议或端口仍独立。发布、购买、上传和无法确认性质的写操作仍单独审批，原生 Auto Review 仍逐次执行。GUI 可改为“每次操作审批”。停止、清除授权、权限/设置变化及插件重启清除站点授权。
 

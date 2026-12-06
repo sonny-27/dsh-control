@@ -40,12 +40,25 @@ test('a saved group with live tabs still reconnects', () => {
   assert.equal(status?.nativeGroupId, group.id);
 });
 
-test('renaming a native group keeps the rest of its facts', async () => {
+test('renaming through a live page reuses assign, so an older worker can do it', async () => {
+  const groups = new NativeGroups({}, undefined);
+  const assigned = [];
+  groups.command = async () => {throw new Error('a worker without the rename operation must not be asked for it');};
+  groups.assign = async (page, record, windowId) => {assigned.push({page, windowId, title: record.groupTitle, groupId: record.group.id});record.group = {id: 7, title: record.groupTitle, color: 'blue', windowId: 1, tabId: 3};return record.group;};
+  const record = {groupTitle: 'DSH · 摘要标题 · abcdef', color: 'blue', group: {id: 7, windowId: 1, tabId: 3}};
+  const page = {isClosed: () => false};
+  const result = await groups.rename(record, page);
+  assert.deepEqual(assigned, [{page, windowId: undefined, title: 'DSH · 摘要标题 · abcdef', groupId: 7}]);
+  assert.equal(result.title, 'DSH · 摘要标题 · abcdef');
+  assert.deepEqual(record.group, {id: 7, title: 'DSH · 摘要标题 · abcdef', color: 'blue', windowId: 1, tabId: 3});
+});
+
+test('renaming without a live page uses the rename operation', async () => {
   const groups = new NativeGroups({}, undefined);
   const sent = [];
   groups.command = async args => {sent.push(args);return {id: 7, title: args.title, color: 'blue', windowId: 1};};
   const record = {groupTitle: 'DSH · 摘要标题 · abcdef', group: {id: 7, windowId: 1, tabId: 3}};
-  const result = await groups.rename(record);
+  const result = await groups.rename(record, {isClosed: () => true});
   assert.deepEqual(sent, [{op: 'rename', groupId: 7, title: 'DSH · 摘要标题 · abcdef'}]);
   assert.equal(result.title, 'DSH · 摘要标题 · abcdef');
   assert.deepEqual(record.group, {id: 7, title: 'DSH · 摘要标题 · abcdef', color: 'blue', windowId: 1, tabId: 3});
@@ -54,7 +67,7 @@ test('renaming a native group keeps the rest of its facts', async () => {
 test('renaming without a native group does nothing', async () => {
   const groups = new NativeGroups({}, undefined);
   groups.command = async () => {throw new Error('the group command must not run');};
-  assert.equal(await groups.rename({groupTitle: 'DSH · x', group: undefined}), null);
+  assert.equal(await groups.rename({groupTitle: 'DSH · x', group: undefined}, {isClosed: () => false}), null);
 });
 
 test('a connect timeout names the pending Chrome consent prompt', () => {

@@ -3,7 +3,7 @@ import {ControlError,abortable} from './common.js';
 
 export const GUI_GLOBAL='__DSH_CONTROL_GUI_V1__';
 export function createGuiApi(ctx,runtime,token=randomBytes(32).toString('hex')) {
-  const config={version:'1.12.3',endpoint:'/dsh-control/gui',token};
+  const config={version:'1.12.4',endpoint:'/dsh-control/gui',token};
   const send=(res,status,value)=>{res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.end(JSON.stringify(value));};
   const agentFor=id=>{
     if(typeof id!=='string'||id.length>256) throw new ControlError('SESSION_REQUIRED','需要当前 DSH 会话');
