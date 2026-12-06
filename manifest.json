@@ -5,8 +5,8 @@
   "packages": [
     {
       "name": "dsh-control",
-      "version": "1.12.2",
-      "archive": "packages/dsh-control-1.12.2.tgz",
+      "version": "1.12.3",
+      "archive": "packages/dsh-control-1.12.3.tgz",
       "source": "src/dsh-control"
     },
     {
@@ -64,8 +64,8 @@
     },
     {
       "path": "HANDOFF.md",
-      "bytes": 7197,
-      "sha256": "2ba9aa98194a6127e2d06399937298203d430cac022d2c2daa3bbdfb6356dec4"
+      "bytes": 8433,
+      "sha256": "45afd378f50ad22bc12a44c151ae41e04ad351bfad176578dc58e8abff77bb74"
     },
     {
       "path": "Install.ps1",
@@ -98,14 +98,19 @@
       "sha256": "e7c171821b936bf6b342b1eb317856000d040057708b55b79459f7cd9e921c1d"
     },
     {
+      "path": "packages/dsh-control-1.12.3.tgz",
+      "bytes": 172556,
+      "sha256": "01e286fd32178a6af748088e4d069388fb8ac3e2d8db7f910297f355b9792a9f"
+    },
+    {
       "path": "PUBLISHING.md",
-      "bytes": 1316,
-      "sha256": "c8732084abe7aef07937be2e6ee947e0b6f4b3535b1bd28c003f667651f064eb"
+      "bytes": 1357,
+      "sha256": "e9cd99defa2e52c8c5fc5842e2f3069b86dce8a010d50dc377026549486fbf3f"
     },
     {
       "path": "README.md",
-      "bytes": 6281,
-      "sha256": "24050ba0cfe86023738305930c1990f99dca59ab5ae1c1245be304d898a12c7c"
+      "bytes": 6420,
+      "sha256": "c8ced89c58f24c72dee0c6cebeb21265a7588142a676a64958b2c20dd15d54b6"
     },
     {
       "path": "reports/browser-freshness-report.json",
@@ -359,8 +364,8 @@
     },
     {
       "path": "src/dsh-control/browser-extension/worker.js",
-      "bytes": 1210,
-      "sha256": "d0889d86f4741f8fc562d37fb3350be5177749e71b29e50c4cf4572cdf0b396a"
+      "bytes": 1372,
+      "sha256": "46fd96e30106ca48c0a0b1d5017fdf81f5ea95c44564bc669981aac4670bb521"
     },
     {
       "path": "src/dsh-control/client.js",
@@ -374,8 +379,8 @@
     },
     {
       "path": "src/dsh-control/index.js",
-      "bytes": 58998,
-      "sha256": "d540dd3c3ce6381d2278f7ae06ec9b473cd983f9eac78fbde87016c69e0bd9d6"
+      "bytes": 59194,
+      "sha256": "a91fc097e2b41c3ddc3c61f757d7822edf37838432ebf1acd027f8f9138e030b"
     },
     {
       "path": "src/dsh-control/lib/advanced.js",
@@ -394,8 +399,8 @@
     },
     {
       "path": "src/dsh-control/lib/browser.js",
-      "bytes": 50912,
-      "sha256": "4c8030b34e9b210206793ed6192a8ac83d6c71c85fb40aae801932b03a5485b7"
+      "bytes": 52488,
+      "sha256": "ff9daccd951b5c9ad4f024600ba3c6495ebb6677a2c9bc2530030db392af3b2c"
     },
     {
       "path": "src/dsh-control/lib/common.js",
@@ -414,8 +419,8 @@
     },
     {
       "path": "src/dsh-control/lib/gui.js",
-      "bytes": 7578,
-      "sha256": "fe8f4fe780677faef90266284d3496afa20716f9ca10296d71466e0b9836e85f"
+      "bytes": 7564,
+      "sha256": "3670907158842e6c6b1bb61ccdaaca9698910059e40b7416fca2cb5b2cd89345"
     },
     {
       "path": "src/dsh-control/lib/lossless.js",
@@ -424,8 +429,8 @@
     },
     {
       "path": "src/dsh-control/lib/managed-browser.js",
-      "bytes": 5325,
-      "sha256": "9059610f7f027214a38a014a1aab7ff351c140087736b9797915e9ef22aa4cb1"
+      "bytes": 5500,
+      "sha256": "ce805ed0b9b7f29019c9cbc6ed010a3f3dc23483ce6d38f68ed66a363c740ca4"
     },
     {
       "path": "src/dsh-control/lib/native.js",
@@ -443,9 +448,14 @@
       "sha256": "be58393aa1e41ff769dff27500f1c81c29c85776fa013fac0e78e0ce5d09a6ec"
     },
     {
+      "path": "src/dsh-control/lib/session-title.js",
+      "bytes": 653,
+      "sha256": "ab6860a729ecff24e81d1851a279ae6ec9f6660497d4320a27e1962f0386947e"
+    },
+    {
       "path": "src/dsh-control/lib/tab-groups.js",
-      "bytes": 2761,
-      "sha256": "8e3803a411c3cc9b2a9603c2d7f04014a99e9dd3a22b4321bf294b026e0152a4"
+      "bytes": 2977,
+      "sha256": "0453e642f223ee9e824b0d36c00818a2490634dc71fedf6e2cb339250fb1b50f"
     },
     {
       "path": "src/dsh-control/lib/vision.js",
@@ -475,12 +485,12 @@
     {
       "path": "src/dsh-control/package.json",
       "bytes": 1772,
-      "sha256": "4d956a5ad3959bb4bea7bfe9f0e09c968e1a697b8947dd4713fb597ee9fe5930"
+      "sha256": "05638106f1091d40a01dae1639364e208dc9f5883b99cc6732d264df1c1db833"
     },
     {
       "path": "src/dsh-control/README.zh-CN.md",
-      "bytes": 26170,
-      "sha256": "71b0c42da1824dd794256493de525d9068a1c83de3bb27d6b38807f6a510bd01"
+      "bytes": 27364,
+      "sha256": "1ba0f0ef5437cd6bd626b1e4fbadd007e90ec91473e558183b91cd3e5bc7ea54"
     },
     {
       "path": "src/dsh-control/test/advanced-live.mjs",
@@ -496,6 +506,11 @@
       "path": "src/dsh-control/test/browser-act-tab.test.mjs",
       "bytes": 1861,
       "sha256": "46ffde45f2b5461b3eec525ede300b1272e47b0a633318177d59f5d6cfcde20a"
+    },
+    {
+      "path": "src/dsh-control/test/browser-connect.test.mjs",
+      "bytes": 3266,
+      "sha256": "af06e9ad280a819a64d6c169fb3c6edecdcd0a052f28cad71bfc20d6bfdf2618"
     },
     {
       "path": "src/dsh-control/test/browser-freshness-live.mjs",
@@ -591,6 +606,11 @@
       "path": "src/dsh-control/test/persistent-helper.mjs",
       "bytes": 1385,
       "sha256": "b0bc136c753a743d7f5132e4847fe42827df9d79cd4545482d7bc173437220ae"
+    },
+    {
+      "path": "src/dsh-control/test/session-title.test.mjs",
+      "bytes": 2664,
+      "sha256": "e8ac794183037a540950c4a008b6c29c3c94699245022435d17a1c0ec9c0291d"
     },
     {
       "path": "src/dsh-control/test/test-shell.mjs",

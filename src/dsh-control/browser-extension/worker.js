@@ -2,6 +2,7 @@
 // The plugin talks to this privileged context through its private CDP connection.
 globalThis.dshGroups=async ({op,targetId,groupId,title,color,windowId})=>{
   if(op==='groups')return await chrome.tabGroups.query({});
+  if(op==='rename'){const group=await chrome.tabGroups.update(groupId,{title});return {id:group.id,title:group.title,color:group.color,windowId:group.windowId};}
   const target=(await chrome.debugger.getTargets()).find(t=>t.id===targetId);
   if(!target?.tabId)throw new Error('Owned page target is no longer a browser tab');
   const tab=await chrome.tabs.get(target.tabId);

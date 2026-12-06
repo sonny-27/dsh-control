@@ -22,5 +22,6 @@ export class NativeGroups{
   async command(args){for(let attempt=0;attempt<2;attempt++){const worker=await this.readyWorker();try{return await worker.evaluate(args=>dshGroups(args),args);}catch(error){if(attempt||!/closed|destroyed/i.test(error.message))throw error;this.worker=null;}}}
   async assign(page,record,windowId){const group=await this.command({op:'assign',targetId:await this.target(page),...(record.group?.id===undefined?{}:{groupId:record.group.id}),title:record.groupTitle,color:record.color,...(windowId===undefined?{}:{windowId})});record.group=group;return group;}
   async check(page,record){const tab=await this.command({op:'check',targetId:await this.target(page)});if(tab.groupId!==record.group?.id||tab.windowId!==record.group?.windowId)throw new ControlError('TAB_GROUP_CHANGED','标签已被移出所属会话组，暂停操作，不能使用其他组的标签');return tab;}
+  async rename(record){if(record.group?.id===undefined)return null;const group=await this.command({op:'rename',groupId:record.group.id,title:record.groupTitle});record.group={...record.group,...group};return group;}
   async dispose(uninstall=false){if(uninstall&&this.id)await this.cdp?.send('Extensions.uninstall',{id:this.id}).catch(()=>{});await this.cdp?.detach().catch(()=>{});}
 }

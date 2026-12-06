@@ -1,4 +1,10 @@
-# DSH Control 1.12.2
+# DSH Control 1.12.3
+
+## 会话标签组显示会话标题，连接用户浏览器恢复（1.12.3）
+
+标签组名称此前读取 `session.title`，而 DSH 0.2.3 的 `Session` 没有这个字段（标题由 `session/title` 事件记录、`sessionTitle` 服务折叠），所以名称退回成会话 ID 后 6 位。现在通过 `ctx.get('sessionTitle').get(session).title` 读取摘要标题，并监听 `session/title` 事件；标题在组建立之后才生成或被改名时，会同步改名原生标签组（`Extensions`/扩展侧新增 `rename` 操作）。名称格式为 `DSH · <标题> · <会话 ID 后 6 位>`，便于同名会话区分。
+
+连接用户浏览器有两处修复：专用浏览器保存的会话记录若已没有存活标签（`tabs: []`），此前仍被当作有效组，使 GUI 里的“连接用户浏览器”按钮保持禁用并返回 `BROWSER_ALREADY_OPEN`；现在空记录不再算作组，已有标签的记录仍照常重连。Chrome 对每个新的调试连接都会弹出“要允许远程调试吗？”并挂起连接，15 秒超时原先只显示 Playwright 超时文本；现在返回 `BROWSER_CONSENT_REQUIRED` 并说明需要在浏览器里点允许后重连。
 
 ## 后台标签动作返回正确标签（1.12.2）
 
@@ -97,7 +103,7 @@ GUI：电脑操控 → 父子会话标签交接 → 刷新交接对象 → 选�
 
 ## 安装与设置
 
-解压 ZIP，运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1`。安装器使用 DSH 自带 Node/pnpm，备份配置，保存版本源码，启用本插件并停用旧 dsh-click / tool-browseruse 入口，保留旧文件和首次安装前回滚点。也可安装 `dsh-control-1.12.2.tgz` 并启用 bundle。已有其它操控插件时可使用 -KeepOldPlugins 仅升级本插件。刷新 DSH 页面后，点击输入区“电脑操控”打开 GUI；可选择审批和视觉模型、清除同类授权、停止/恢复和测试悬浮提示。
+解压 ZIP，运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1`。安装器使用 DSH 自带 Node/pnpm，备份配置，保存版本源码，启用本插件并停用旧 dsh-click / tool-browseruse 入口，保留旧文件和首次安装前回滚点。也可安装 `dsh-control-1.12.3.tgz` 并启用 bundle。已有其它操控插件时可使用 -KeepOldPlugins 仅升级本插件。刷新 DSH 页面后，点击输入区“电脑操控”打开 GUI；可选择审批和视觉模型、清除同类授权、停止/恢复和测试悬浮提示。
 
 浏览器默认“本会话此站点浏览授权”：首次审批理由会明确站点与浏览范围，合法子域的链接导航、搜索、滚动、切换标签可复用；不同会话、站点、协议或端口仍独立。发布、购买、上传和无法确认性质的写操作仍单独审批，原生 Auto Review 仍逐次执行。GUI 可改为“每次操作审批”。停止、清除授权、权限/设置变化及插件重启清除站点授权。
 

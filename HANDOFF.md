@@ -1,6 +1,6 @@
 # 开发与维护交接
 
-## dsh-control 1.12.2
+## dsh-control 1.12.3
 
 入口是 `src/dsh-control/index.js`，客户端是 `client.js`。主要模块：
 
@@ -23,6 +23,9 @@
 7. 子代理新开标签丢失标签页内登录：handoff 移交原页面，不导航、不复制凭据。双方不能同时操作同一标签。
 8. DSH 0.2.2-rc.2 起工具返回值必须是可无损往返的 JSON，页面含带 `role` 的 SVG/MathML 节点时观察结果出现 `undefined`（`isContentEditable`）和 `SVGAnimatedString`（`href`），整次 `open`/`observe`/`screenshot` 以 `value is not lossless JSON` 失败而浏览器已打开。`elementInfo` 规范这两个字段，工具出口用 `lib/lossless.js` 兜底并写审计。
 9. 对后台标签执行动作后返回值带的是会话活动标签的 `tabId`，`postObservation` 因此取到另一个标签的观察（输入本身落在正确标签上）。`execute` 现在返回被观察标签的 `tabId`，与 `paths()` 一致；仅在观察未命名标签时回退到活动标签。
+10. 标签组名称读 `session.title`，DSH 0.2.3 的 `Session` 没有该字段，名称退回会话 ID 后 6 位。改用 `ctx.get('sessionTitle').get(session).title`，监听 `session/title` 事件，并在标题晚到或被改名时用扩展侧新增的 `rename` 操作同步原生组名。
+11. 专用浏览器保存的会话记录在没有存活标签（`tabs: []`）时仍被视为有效组，GUI 的“连接用户浏览器”因此保持禁用并返回 `BROWSER_ALREADY_OPEN`；`saved()` 现在要求至少一个标签，实时记录为空时 `connectUser` 先关闭再连接。
+12. Chrome 对每个新调试连接弹出“要允许远程调试吗？”并挂起连接，15 秒超时原先只回显 Playwright 超时文本；现在返回 `BROWSER_CONSENT_REQUIRED` 并提示在浏览器点允许后重连。
 
 ### 重要边界
 
@@ -60,7 +63,7 @@
 
 版本边界：电脑操控的独立 DSH 集成报告记录的测试依赖版本为 0.2.0-rc.2；侧栏补丁声明面向 0.2.1-rc.2/rc.3，当前安装目标是 rc.3。源码、打包与本机安装一致已核对，但不能把“已安装”表述成在所有 DSH 版本的生产界面都跑过全部场景。
 
-1.12.1 的无损 JSON 修复在 DSH 0.2.3-alpha.3 上用本地复现页实机验证：含 `<svg role="img">` 的页面在 1.12.0 上 `open`/`observe`/`screenshot` 全部以 `value is not lossless JSON` 失败，1.12.1 返回正常观察与截图；1.12.2 的 tabId 修复在同一次实机复测中确认（后台标签点击后 `postObservation` 之前是另一标签）。`node --test test/*.test.mjs` 101 项通过（含 `test/lossless.test.mjs` 与 `test/browser-act-tab.test.mjs`，后者在旧代码上失败）。浏览器实机验证使用本机 Chrome 与临时页面，未使用真实账号站点。
+1.12.1 的无损 JSON 修复在 DSH 0.2.3-alpha.3 上用本地复现页实机验证：含 `<svg role="img">` 的页面在 1.12.0 上 `open`/`observe`/`screenshot` 全部以 `value is not lossless JSON` 失败，1.12.1 返回正常观察与截图；1.12.2 的 tabId 修复在同一次实机复测中确认（后台标签点击后 `postObservation` 之前是另一标签）。1.12.3 的用户浏览器连接在用户 Chrome 158.0.8127.89 上实机验证：`connectOverCDP`、`Extensions.loadUnpacked` 与扩展服务线程就绪均成功，随后卸载扩展并断开；未读取或输出任何标签标题与网址。同一端点在 Chrome 弹出“要允许远程调试吗？”期间拒绝新连接（HTTP 404、WebSocket 挂起），`BROWSER_CONSENT_REQUIRED` 由此确认。`node --test test/*.test.mjs` 110 项通过（新增 `test/session-title.test.mjs` 与 `test/browser-connect.test.mjs`，均已在旧代码上验证会失败）。浏览器实机验证使用本机 Chrome 与临时页面，未使用真实账号站点。
 
 `reports/control-summary.json`、`reports/supervisor-summary.json` 说明既有验收范围。原 `dsh-control` 验收中一轮额外实体鼠标绘制测试因人工输入被中止，未计入通过数量。不要把未跑或中止的检查写成通过。
 

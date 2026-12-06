@@ -12,7 +12,9 @@ import {ControlError} from './common.js';
 export class ManagedBrowser {
   constructor(config){this.config=config;this.profile=join(config.browserProfileDir||join(process.env.DSH_HOME||join(homedir(),'.dsh'),'dsh-control','browsers'),'shared-groups');this.file=join(this.profile,'dsh-control-sessions.json');this.extension=join(this.profile,'dsh-control-extension');}
   read(){try{if(statSync(this.file).size>1024*1024)return null;const state=JSON.parse(readFileSync(this.file,'utf8'));if(state.version===1&&typeof state.endpoint==='string'&&state.sessions&&typeof state.sessions==='object'&&!Array.isArray(state.sessions))return state;}catch{}return null;}
-  saved(owner){const entry=this.read()?.sessions?.[owner];return entry?.owner===owner&&Array.isArray(entry.tabs)&&entry.tabs.length<=512&&Number.isSafeInteger(entry.group?.id)&&Number.isSafeInteger(entry.group?.windowId)?entry:null;}
+  // An entry without live tabs has nothing to reconnect to. Reporting it would
+  // keep a phantom group in the GUI and block connecting a user browser.
+  saved(owner){const entry=this.read()?.sessions?.[owner];return entry?.owner===owner&&Array.isArray(entry.tabs)&&entry.tabs.length>0&&entry.tabs.length<=512&&Number.isSafeInteger(entry.group?.id)&&Number.isSafeInteger(entry.group?.windowId)?entry:null;}
   entries(){return Object.keys(this.read()?.sessions??{}).map(owner=>this.saved(owner)).filter(Boolean);}
   write(state){mkdirSync(this.profile,{recursive:true});const temp=this.file+'.'+process.pid+'.'+randomUUID()+'.tmp';writeFileSync(temp,JSON.stringify(state));renameSync(temp,this.file);}
   setEndpoint(endpoint){this.endpoint=endpoint;this.controllerId=randomUUID();const previous=this.read();this.write({version:1,endpoint,controllerId:this.controllerId,sessions:previous?.endpoint===endpoint?previous.sessions:{}});}

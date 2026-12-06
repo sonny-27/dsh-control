@@ -16,6 +16,7 @@ import {BatchPlans} from './lib/batch.js';
 import {Vision,VISION_FIELDS,visionSettings} from './lib/vision.js';
 import {waitOptions,captureOptions,imagePoint,strokeOptions,batchSteps,waitConditions} from './lib/advanced.js';
 import {isLosslessJson, losslessJson} from './lib/lossless.js';
+import {sessionTitle} from './lib/session-title.js';
 
 export const name = 'dsh-control';
 export const inject = ['tools', 'approval', 'sandboxPolicy', 'llm'];
@@ -153,7 +154,8 @@ export class ControlRuntime {
     const settings=this.gate.settings(owner), permission=sessionPermissions(this.ctx,{agent});
     return {owner,permission,control:this.coordinator.status,presence:this.presence.status,preview:this.previews.get(owner)??null,consent:this.consents.status(owner),browserGroup:this.browser.groupStatus?.(owner)??null,browserLoans:this.browser.loanStatus?.(owner)??[],browserSites:this.gate.browserStatus(owner),stopped:this.presence.blocked.has(owner),settings:{permissionMode:settings.permissionMode,reviewerProvider:settings.reviewerProvider,reviewerModel:settings.reviewerModel,browserApproval:settings.browserApproval,...visionSettings(settings)},effectiveReview:permission.preset==='auto'?'dsh-auto-review':settings.permissionMode==='model-review'?'plugin-model-review':settings.permissionMode==='user-approval'?'user-approval':'session'};
   }
-  handoffChildren(agent){const owner=ownerOf({agent});return (this.ctx.get('agents')?.list?.()??[]).filter(a=>a.session?.header?.origin==='subagent'&&a.session.header.parentSession===owner).map(a=>({id:a.session.id,title:a.session.title??a.session.meta?.title??a.session.id}));}
+  handoffChildren(agent){const owner=ownerOf({agent});return (this.ctx.get('agents')?.list?.()??[]).filter(a=>a.session?.header?.origin==='subagent'&&a.session.header.parentSession===owner).map(a=>({id:a.session.id,title:this.titleOf(a.session)||a.session.id}));}
+  titleOf(session){return sessionTitle(this.ctx,session);}
   async transferTab(exec,args,signal,human=false){
     const owner=ownerOf(exec);validateAction('browser',args);let sourceOwner,targetOwner,loan;
     if(args.action==='handoff'){
@@ -229,6 +231,7 @@ export class ControlRuntime {
   }
   sessionEvent(session,event){
     const owner=String(session.id);
+    if(event.type==='session/title'&&typeof event.data?.title==='string')this.browser.setLabel?.(owner,event.data.title);
     if(event.type==='user/message'&&event.data?.source?.kind==='user')void this.presence.newTurn(owner);
     if(['tool/call','tool/ptc-dispatch-start'].includes(event.type)&&['control_desktop','control_browser'].includes(event.data?.name)){
       let args=event.data.arguments;try{if(typeof args==='string')args=JSON.parse(args);}catch{args={};}args=args??{};
@@ -295,7 +298,7 @@ export class ControlRuntime {
     return data;
   }
   async call(kind, args, exec) {
-    const owner = ownerOf(exec); this.loadSettings(owner);this.presence.check(owner);if(kind==='browser'){await this.browser.resume?.(owner);this.browser.setLabel?.(owner,exec.agent.session.title??exec.agent.session.meta?.title??'');if(args.action==='select-tab'&&!args.observationId&&args.tabId){const current=await this.capture(owner,'browser',{action:'observe',tabId:args.tabId},exec.signal);args={...args,observationId:current.observationId};}}if(kind==='desktop')args=this.resolvePlan(owner,args);validateAction(kind, args);this.bindCall(owner,exec.callId,args,kind);
+      const owner = ownerOf(exec); this.loadSettings(owner);this.presence.check(owner);if(kind==='browser'){await this.browser.resume?.(owner);this.browser.setLabel?.(owner,this.titleOf(exec.agent.session));if(args.action==='select-tab'&&!args.observationId&&args.tabId){const current=await this.capture(owner,'browser',{action:'observe',tabId:args.tabId},exec.signal);args={...args,observationId:current.observationId};}}if(kind==='desktop')args=this.resolvePlan(owner,args);validateAction(kind, args);this.bindCall(owner,exec.callId,args,kind);
     this.presence.check(owner);
     return await this.coordinator.run(owner, `${kind}:${args.action}`, exec.signal, async inputSignal => {
       const signal = AbortSignal.any([inputSignal, AbortSignal.timeout(this.config.operationTimeoutMs + this.config.reviewerTimeoutMs + (this.gate.settings(owner).visionMode==='assist'?this.config.visionTimeoutMs:0))]);

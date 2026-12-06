@@ -83,6 +83,14 @@ export function validUrl(value) {
   if (url.username || url.password) throw new ControlError('INVALID_URL', 'URL 不能包含用户名或密码');
   return url.href;
 }
+// Chrome answers a new debugging client with its own consent dialog and holds the
+// connection open until the user answers, so a timeout here is a pending prompt
+// rather than a broken endpoint. A refused port means the browser is gone.
+export function connectFailure(error){
+  const message=String(error?.message??error??'');
+  if(/timeout/i.test(message))return new ControlError('BROWSER_CONSENT_REQUIRED','连接超时：Chrome 可能正在等待“要允许远程调试吗？”授权，请在浏览器中点允许后重新连接；若浏览器已关闭，请重新打开并开启远程调试');
+  return error;
+}
 export class Browser {
   constructor(config){this.config=config;this.sessions=new Map();this.launches=new Map();this.hosts=new Map();this.hostLaunches=new Map();this.pageOwners=new WeakMap();this.labels=new Map();this.userCandidates=new Map();this.typing=new WeakMap();this.revalidations=new WeakSet();this.locations=new WeakMap();this.loans=new Map();this.manager=config.preserveBrowserOnExit===false?null:new ManagedBrowser(config);}
   async setupHost(context,key,managed,browser,manager){
@@ -98,13 +106,23 @@ export class Browser {
     if(this.manager){const task=(async()=>{const {context,browser}=await this.manager.connect();try{return await this.setupHost(context,'managed',true,browser,this.manager);}catch(error){await browser.close();throw error;}})();this.hostLaunches.set('managed',task);try{return await task;}finally{this.hostLaunches.delete('managed');}}
     const task=(async()=>{const profile=join(this.config.browserProfileDir||join(process.env.DSH_HOME||join(homedir(),'.dsh'),'dsh-control','browsers'),'shared-groups');const options={headless:false,viewport:null,timeout:this.config.operationTimeoutMs,ignoreDefaultArgs:['--disable-extensions'],args:['--force-renderer-accessibility']};if(this.config.browserExecutable)options.executablePath=this.config.browserExecutable;else options.channel=this.config.browserChannel;const context=await chromium.launchPersistentContext(profile,options);context.setDefaultTimeout(this.config.operationTimeoutMs);context.setDefaultNavigationTimeout(this.config.operationTimeoutMs);try{return await this.setupHost(context,'managed',true);}catch(error){await context.close();throw error;}})();this.hostLaunches.set('managed',task);try{return await task;}finally{this.hostLaunches.delete('managed');}
   }
-  async context(owner){let record=this.sessions.get(owner);if(record)return record;const host=await this.managedHost();record=this.createRecord(owner,host);await this.restoreRecord(record);return record;}
+  async context(owner){let record=this.sessions.get(owner);if(record)return record;const host=await this.managedHost();record=this.createRecord(owner,host);await this.restoreRecord(record);this.applyLabel(owner);return record;}
   async resume(owner){if(this.sessions.has(owner)||!this.manager?.saved(owner))return;await this.context(owner);}
   createRecord(owner,host){
     const colors=['blue','green','purple','cyan','orange','pink','red','yellow','grey'],used=new Set([...this.sessions.values()].filter(r=>r.host===host).map(r=>r.color).concat(host.manager?.entries().map(r=>r.color)??[])),color=colors.find(c=>!used.has(c))??colors[this.sessions.size%colors.length];
     const record={owner,host,context:host.context,tabs:new Map(),observations:new Map(),ready:new Map(),active:null,color,groupTitle:`DSH · ${this.labels.get(owner)||owner.slice(-8)}`,group:null};this.sessions.set(owner,record);return record;
   }
-  setLabel(owner,label){if(typeof label==='string'&&label.trim())this.labels.set(owner,label.trim().slice(0,45)+' · '+owner.slice(-6));}
+  setLabel(owner,label){if(typeof label==='string'&&label.trim()){this.labels.set(owner,label.trim().slice(0,45)+' · '+owner.slice(-6));this.applyLabel(owner);}}
+  // A live group keeps the title it was created with, so a label that arrives or
+  // changes later (the session title is generated after the first prompt) has to
+  // be pushed to the native group as well as to the record.
+  applyLabel(owner){
+    const label=this.labels.get(owner),record=this.sessions.get(owner);
+    if(!label||!record||record.groupTitle===`DSH · ${label}`)return;
+    record.groupTitle=`DSH · ${label}`;
+    if(record.group?.id===undefined)return;
+    void record.host.groups.rename(record).then(()=>this.persistRecord(record)).catch(()=>{});
+  }
   track(record,page,savedId){
     const existing=this.pageOwners.get(page);if(existing&&existing!==record.owner)throw new ControlError('TAB_NOT_OWNED','此标签属于另一个 DSH 会话');
     for(const [id,known] of record.tabs)if(known===page)return id;
@@ -173,12 +191,15 @@ export class Browser {
   async pendingPages(record){await Promise.allSettled([...record.host.admissions]);}
   groupStatus(owner){const r=this.sessions.get(owner),saved=!r?this.manager?.saved(owner):null;return r?{owner,title:r.groupTitle,color:r.color,nativeGroupId:r.group?.id??null,windowId:r.group?.windowId??null,mode:r.host.managed?'managed':'user-browser',persistent:!!r.host.manager,sharedCookies:true,tabs:r.tabs.size,processId:r.host.groups.processId}:saved?{owner,title:saved.title,color:saved.color,nativeGroupId:saved.group.id,windowId:saved.group.windowId,mode:'managed',persistent:true,reconnectPending:true,sharedCookies:true,tabs:saved.tabs.length}:null;}
   async connectUser(owner,endpoint='auto'){
-    if(this.sessions.has(owner)||this.manager?.saved(owner))throw new ControlError('BROWSER_ALREADY_OPEN','请先在 GUI 断开本会话当前组，再连接用户浏览器；不会自动关闭用户标签');
+    const current=this.sessions.get(owner);
+    if(current&&current.tabs.size)throw new ControlError('BROWSER_ALREADY_OPEN','请先在 GUI 断开本会话当前组，再连接用户浏览器；不会自动关闭用户标签');
+    if(current)await this.close(owner).catch(()=>{});
+    if(this.manager?.saved(owner))throw new ControlError('BROWSER_ALREADY_OPEN','请先在 GUI 断开本会话当前组，再连接用户浏览器；不会自动关闭用户标签');
     if(endpoint==='auto'){const folder=this.config.browserChannel==='msedge'?join(process.env.LOCALAPPDATA,'Microsoft','Edge','User Data'):join(process.env.LOCALAPPDATA,'Google','Chrome','User Data');let lines;try{lines=readFileSync(join(folder,'DevToolsActivePort'),'utf8').trim().split(/\r?\n/);}catch{throw new ControlError('BROWSER_CONNECT_REQUIRED','请在正在使用的 Chrome/Edge 打开 chrome://inspect/#remote-debugging 并开启远程调试，再连接；保留浏览器的原生许可确认。');}if(!/^\d+$/.test(lines[0])||!/^\/devtools\/browser\//.test(lines[1]??''))throw new ControlError('BROWSER_CONNECT_REQUIRED','浏览器调试端点尚未就绪');endpoint=`ws://127.0.0.1:${lines[0]}${lines[1]}`;}
     let url;try{url=new URL(endpoint);}catch{throw new ControlError('INVALID_ENDPOINT','需要本机 Chrome/Edge 调试地址');}
     if(!['http:','ws:'].includes(url.protocol)||!['127.0.0.1','localhost','[::1]'].includes(url.hostname)||url.username||url.password)throw new ControlError('INVALID_ENDPOINT','仅连接本机无凭据的调试地址');
     const key='user-'+createHash('sha256').update(endpoint).digest('hex').slice(0,20);let host=this.hosts.get(key);
-    if(!host){const browser=await chromium.connectOverCDP(endpoint,{timeout:15000,noDefaults:true}),context=browser.contexts()[0];if(!context){await browser.close();throw new ControlError('BROWSER_CONNECT_REQUIRED','浏览器没有可连接的用户上下文');}try{host=await this.setupHost(context,key,false,browser);}catch(error){await browser.close();throw error;}}
+    if(!host){let browser;try{browser=await chromium.connectOverCDP(endpoint,{timeout:15000,noDefaults:true});}catch(error){throw connectFailure(error);}const context=browser.contexts()[0];if(!context){await browser.close();throw new ControlError('BROWSER_CONNECT_REQUIRED','浏览器没有可连接的用户上下文');}try{host=await this.setupHost(context,key,false,browser);}catch(error){await browser.close();throw error;}}
     const record=this.createRecord(owner,host);return {group:this.groupStatus(owner),available:await this.userTabs(owner)};
   }
   async userTabs(owner){const record=this.record(owner);if(record.host.managed)throw new ControlError('NOT_USER_BROWSER','当前使用插件专用浏览器');const result=[];for(const page of record.context.pages()){if(page.isClosed()||this.pageOwners.has(page))continue;const token=randomUUID();this.userCandidates.set(token,{owner,host:record.host,page,expiresAt:Date.now()+120000});result.push({id:token,title:await page.title(),url:page.url()});}while(this.userCandidates.size>256)this.userCandidates.delete(this.userCandidates.keys().next().value);return result;}

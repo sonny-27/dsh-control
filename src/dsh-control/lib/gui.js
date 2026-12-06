@@ -3,7 +3,7 @@ import {ControlError,abortable} from './common.js';
 
 export const GUI_GLOBAL='__DSH_CONTROL_GUI_V1__';
 export function createGuiApi(ctx,runtime,token=randomBytes(32).toString('hex')) {
-  const config={version:'1.12.2',endpoint:'/dsh-control/gui',token};
+  const config={version:'1.12.3',endpoint:'/dsh-control/gui',token};
   const send=(res,status,value)=>{res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.end(JSON.stringify(value));};
   const agentFor=id=>{
     if(typeof id!=='string'||id.length>256) throw new ControlError('SESSION_REQUIRED','需要当前 DSH 会话');
@@ -51,7 +51,7 @@ export function createGuiApi(ctx,runtime,token=randomBytes(32).toString('hex')) 
       }
       if(['browser-connect','browser-candidates','browser-adopt','browser-release'].includes(input.action)){
         if(runtime.coordinator.status.owner)throw new ControlError('CONTROL_BUSY','请先停止正在执行的操作，再交接浏览器标签');
-        const owner=agent.session.id;runtime.browser.setLabel?.(owner,agent.session.title??agent.session.meta?.title??'用户协同');let result;
+        const owner=agent.session.id;runtime.browser.setLabel?.(owner,runtime.titleOf?.(agent.session)||'用户协同');let result;
         if(input.action==='browser-connect')result=await runtime.browser.connectUser(owner,input.endpoint??'auto');
         if(input.action==='browser-candidates')result={available:await runtime.browser.userTabs(owner)};
         if(input.action==='browser-adopt')result=await runtime.browser.adopt(owner,input.tabSelection);
